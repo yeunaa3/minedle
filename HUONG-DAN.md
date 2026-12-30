@@ -1,0 +1,84 @@
+# Mùa Hoa Cuối
+
+Game sinh tồn zombie 3D pixel art, chơi trên trình duyệt, 1 đến 4 người.
+
+## Chạy game
+
+1. Cài [Node.js](https://nodejs.org) bản LTS (chỉ một người trong nhóm cần cài).
+2. Bấm đúp `start.bat`, hoặc chạy `npm install` rồi `npm start`.
+3. Trình duyệt mở `http://localhost:3000`. Bấm **Lập nhóm mới**.
+
+Giữ cửa sổ đen mở suốt lúc chơi. Đóng nó là tắt server.
+
+## Rủ bạn bè
+
+- **Cùng mạng Wi-Fi:** bạn bè mở địa chỉ "Bạn bè cùng mạng" hiện trong cửa sổ đen, nhập mã phòng 4 chữ (góc phải màn hình của bạn). Nếu Windows hỏi về tường lửa, chọn cho phép với mạng riêng.
+- **Qua internet:** đưa game lên Render như bên dưới, rồi gửi link. Ai có link cũng tự lập phòng được, không cần máy bạn bật.
+
+## Đưa lên Render (miễn phí)
+
+1. Mở GitHub Desktop, chọn **File > Add local repository**, trỏ tới thư mục này. Nó báo chưa có repo thì bấm **create a repository**, rồi **Publish repository**.
+2. Vào Render, chọn **New > Blueprint**, nối repo vừa đăng. Render tự đọc `render.yaml`, chỉ cần bấm **Apply**.
+3. Chờ dựng xong, lấy link dạng `https://...onrender.com` gửi cho bạn bè.
+
+Sửa game xong, commit và push là Render tự cập nhật. Lúc đó các phòng đang chơi sẽ mất, nên cập nhật khi không ai chơi.
+
+Gói miễn phí: 15 phút không ai dùng thì ngủ, lần mở sau chờ khoảng 1 phút và các phòng cũ mất. Mỗi tháng có 5 GB dữ liệu gửi ra, tính chung với các web khác trong cùng workspace.
+
+## Mục tiêu
+
+Tìm 5 linh kiện ở rừng, phố, sa mạc, biển và đầm lầy, mỗi nơi có một thủ lĩnh canh giữ. Mang về tháp trên núi tuyết, bật điện, cầm cự 2 phút rồi lên trực thăng. Cả đội dùng chung 5 mạng.
+
+## Phím
+
+| Phím | Tác dụng |
+|---|---|
+| W A S D, Shift | Đi, chạy |
+| Space | Nhảy, leo lên xe, thùng, đá, cầu |
+| Chuột phải hoặc X | Lộn né đòn |
+| Chuột trái | Đánh, chặt cây, bắn |
+| E | Lục đồ, hái, uống, cứu đồng đội, mở và đóng cửa, trốn, đọc giấy |
+| Tab | Ba lô và chế tạo |
+| 1 đến 5, R | Đổi vũ khí, nạp đạn |
+| G, V, H | Ăn, uống, băng bó |
+| T | Ném bom xăng |
+| F | Đèn pin |
+| Q, C, cuộn chuột | Xoay góc nhìn, phóng to thu nhỏ |
+| J, Z | Nhật ký, bỏ qua lời thoại |
+| M, chuột giữa, Enter | Bản đồ, chỉ điểm, nhắn tin |
+| Esc | Menu: âm lượng, đồ hoạ |
+
+Máy yếu: Esc, chọn đồ hoạ **Nhẹ**.
+
+## Zombie
+
+| Loại | Đặc điểm | Cách đánh |
+|---|---|---|
+| Thường, Chạy nhanh | Có ở mọi nơi | Rìu là đủ |
+| To xác | Rất trâu, đánh nặng | Giữ khoảng cách |
+| Phun độc | Phun từ xa | Áp sát |
+| Bò lết | Thấp, khó thấy trong cỏ | Để ý dưới chân |
+| Phình | Tới gần hoặc chết là nổ, hại cả zombie | Bắn từ xa, để nó nổ giữa bầy |
+| Hú | Lấy hơi rồi hú gọi cả bầy | Đánh trúng lúc nó lấy hơi |
+| Giáp | Khiên chắn đòn phía trước | Vòng ra sau, hoặc dùng bom và thùng xăng |
+| Vồ | Khom người rồi nhảy bổ từ xa | Lộn né, đánh lúc nó chưa đứng dậy |
+| Chó hoang | Đi đàn ba con, cắn rồi lùi | Dựa lưng vào tường |
+| Thủ lĩnh | Canh giữ linh kiện | Đánh cả đội |
+
+## Chỗ trốn và đồ vật
+
+- **Cửa nhà:** đóng lại thì zombie phải phá mới vào được. Cửa vỡ sửa bằng 2 gỗ.
+- **Tủ và hầm:** trốn bên trong, zombie mất dấu nếu chưa bám sát bạn.
+- **Giường:** ban đêm, cả đội cùng nằm thì ngủ tới sáng.
+- **Xe đã lục hết đồ:** bấm còi để dụ zombie ra chỗ khác.
+- **Thùng xăng đỏ:** bắn là nổ, có thể nổ dây chuyền.
+- **Két sắt, cây xăng, radio, khúc gỗ:** phá lấy đồ, bơm xăng, nghe đài, ngồi nghỉ.
+- **Giấy ghi chép:** 9 trang rải khắp bản đồ, đọc đủ thì đoạn kết có thêm một câu.
+
+## Chỉnh game
+
+- `shared/defs.js`: máu, sát thương, công thức, độ dài ngày, số zombie
+- `shared/story.js`: toàn bộ lời thoại, nhật ký, đoạn kết
+- `shared/world.js`: bản đồ và vùng đất
+- `public/js/`: hình ảnh, nhân vật, âm thanh, giao diện
+- `npm test`: kiểm tra luật chơi

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: mua-hoa-cuoi
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit

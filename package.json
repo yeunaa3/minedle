@@ -1,0 +1,20 @@
+{
+  "name": "mua-hoa-cuoi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mùa Hoa Cuối - co-op zombie survival, 3D pixel art",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test server/game.test.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/handjet": "^6.0.1",
+    "@fontsource/vt323": "^6.0.1",
+    "three": "^0.170.0",
+    "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

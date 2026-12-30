@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mùa Hoa Cuối</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%23ff9dbd' d='M3 0h2v2h2v2h-2v2h-2v-2h-2v-2h2z'/><path fill='%23ffe07a' d='M3 2h2v2h-2z'/><path fill='%235d9440' d='M4 6h1v2h-1z'/></svg>">
+<link rel="stylesheet" href="/fonts/vt323/index.css"><link rel="stylesheet" href="/fonts/handjet/index.css"><link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script></head>
+<body>
+<canvas id="cv"></canvas><div id="world-ui"></div>
+<div id="fade"></div>
+<section id="title" hidden>
+  <div class="logo"><h1><span>MÙA HOA</span><b>CUỐI</b></h1><p>Thế giới đã tàn. Hoa thì chưa.</p></div>
+  <form id="join" autocomplete="off">
+    <label for="name">Tên của bạn</label><input id="name" maxlength="14" placeholder="Người sống sót">
+    <button type="submit" id="create" class="go">Lập nhóm mới</button>
+    <div class="or"><label for="code">Mã phòng của bạn bè</label><div class="row"><input id="code" maxlength="4" placeholder="ABCD"><button type="button" id="enter">Vào</button></div></div>
+    <p id="err" role="alert"></p>
+  </form>
+  <p class="place" id="place"></p>
+</section>
+<section id="load"><div class="petal"></div><p id="loadt">Đang dựng thung lũng</p><div class="bar"><i id="loadb"></i></div></section>
+<div id="peek" hidden></div>
+<section id="hud" hidden>
+  <div id="team"></div>
+  <div id="right"><div id="mapbox"><canvas id="mini" width="132" height="132"></canvas><i id="needle"></i></div><div id="clock"><span id="day"></span><div class="sun"><i></i></div></div><div id="goal"></div></div>
+  <div id="vitals"></div>
+  <div id="bar"></div><div id="quick"></div>
+  <div id="feed"></div><div id="log"></div><input id="chat" maxlength="90" placeholder="Nhắn cho nhóm" hidden>
+  <div id="talk" hidden><div class="face"></div><div><b></b><p></p></div><span><i class="k">Z</i>bỏ qua</span></div><div id="prompt" hidden></div><div id="big"><h2></h2><p></p></div><div id="state" hidden></div><div id="siege" hidden></div>
+</section>
+<section id="bag" class="sheet" hidden></section>
+<section id="note" class="sheet" hidden></section>
+<section id="bigmap" class="sheet" hidden><canvas id="mapc" width="768" height="768"></canvas><p>M để đóng</p></section>
+<section id="menu" class="sheet" hidden></section>
+
+<section id="intro" hidden><div></div><span>Bấm phím bất kỳ để đi tiếp</span></section>
+<section id="end" hidden></section>
+<script type="module" src="/js/main.js"></script></body></html>
