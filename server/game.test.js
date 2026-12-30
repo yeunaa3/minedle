@@ -109,3 +109,15 @@ test('xây nhà: sàn, tường, cửa, mái, kín hơi, tháo ra', () => {
   put(p, X, Z); run(g, 1.1); assert.equal(p.hid, 1, 'nhà kín'); const [nx] = g.w.move(X, Z, 3, 0, .34); assert.ok(nx < X + 1.4, 'tường phải chặn'); const gate = [...g.builds.values()].find(b => b.k === 'gate'); g.onMsg(p, { t: 'act', k: 'gate', i: gate.id }); run(g, 1.1); assert.equal(p.hid, 0, 'mở cửa thì hở'); assert.ok(g.w.move(X, Z, 0, 3, .34)[1] > Z + 2, 'cửa mở phải đi qua được');
   g.onMsg(p, { t: 'act', k: 'gate', i: gate.id }); const m = g.addMob(0, X, Z + 3); for (let i = 0; i < 1200 && g.builds.has(gate.id); i++) { keep(p); m.tgt = p.id; m.aggro = g.t + 5; g.step(.05); } assert.ok(!g.builds.has(gate.id), 'zombie phải phá được cửa'); const w = p.inv.wood, pl = [...g.builds.values()].find(b => b.k === 'plank'); g.onMsg(p, { t: 'act', k: 'raze', i: pl.id }); assert.equal(p.inv.wood, w + 2);
 });
+test('tường chắn: cửa đóng không đi xuyên, không lục, trốn, đánh qua tường', () => {
+  const { g, p } = mk(); let n = 0;
+  for (const d of g.w.doors) {
+    const s = Math.sin(d.rot), c = Math.cos(d.rot), go = k => { let x = d.x + s * 1.2 * k, z = d.z + c * 1.2 * k; const y = g.w.ground(x, z); for (let i = 0; i < 30; i++) [x, z] = g.w.walk(x, z, y, -s * .08 * k, -c * .08 * k, .34); return (x - d.x) * s + (z - d.z) * c; };
+    g.w.setDoor(d.i, 1); assert.ok(go(1) > .2, `cửa ${d.i} đóng mà vào được`); assert.ok(go(-1) < -.2, `cửa ${d.i} đóng mà ra được`); g.w.setDoor(d.i, 0); assert.ok(go(1) < -.5, `cửa ${d.i} mở mà kẹt`); g.w.setDoor(d.i, 1);
+    const q = g.w.props.find(o => o.t === 'locker' && Math.abs(o.x - d.hx) < 9 && Math.abs(o.z - d.hz) < 9 && g.w.indoors(o.x, o.z) === d); if (!q) continue; n++;
+    let out = null, inn = null; for (let a = 0; a < 6.28; a += .2) for (const r of [1, 1.3, 1.6]) { const x = q.x + Math.sin(a) * r, z = q.z + Math.cos(a) * r; if (g.w.indoors(x, z) === d) { if (g.w.clear(x, z, q.x, q.z)) inn = [x, z]; } else out = [x, z]; }
+    if (!out) continue; assert.ok(inn, 'đứng trong nhà phải lục được'); [p.x, p.z] = out; g.onMsg(p, { t: 'act', k: 'prop', i: q.id }); assert.ok(!g.looted.has(q.id), 'lục xuyên tường'); g.onMsg(p, { t: 'act', k: 'hide', i: q.id }); assert.ok(!p.hs, 'trốn xuyên tường'); [p.x, p.z] = inn; g.onMsg(p, { t: 'act', k: 'prop', i: q.id }); assert.ok(g.looted.has(q.id));
+  } assert.ok(n > 10);
+  const d = g.w.doors[0], s = Math.sin(d.rot), c = Math.cos(d.rot); g.w.setDoor(d.i, 1); g.mobs.clear(); p.x = d.x - s * .75; p.z = d.z - c * .75; p.cd = 0; const m = g.addMob(0, d.x + s * .75, d.z + c * .75), h = m.hp; g.onMsg(p, { t: 'atk', a: d.rot }); assert.equal(m.hp, h, 'đánh xuyên cửa');
+  for (let i = 0; i < 1200 && d.s === 1; i++) { p.food = p.thirst = 90; m.tgt = p.id; m.aggro = g.t + 5; g.step(.05); assert.ok(d.s !== 1 || p.hp > 95, 'zombie cắn xuyên cửa'); for (const o of g.mobs.values()) if (o !== m) g.mobs.delete(o.id); } assert.equal(d.s, 2, 'zombie phải phá cửa');
+});

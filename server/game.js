@@ -108,7 +108,7 @@ export class Game {
       case 'craft': return this.craft(p, m.id);
       case 'build': return this.build(p, m);
       case 'act': return this.act(p, m);
-      case 'rev': { const o = this.players.get(m.id); if (o && o.st === 'down' && dist(p, o) < 2.6) o.revT = this.t; return; }
+      case 'rev': { const o = this.players.get(m.id); if (o && o.st === 'down' && dist(p, o) < 2.6 && this.sees(p, o)) o.revT = this.t; return; }
       case 'share': { let o = null, bd = 6; for (const q of this.players.values()) if (q !== p && q.st === 'ok' && dist(p, q) < bd) { bd = dist(p, q); o = q; }
         if (!o) return this.tell(p, 'Đứng gần đồng đội để chia đồ'); if (!Object.hasOwn(D.ITEMS, m.k) || !p.inv[m.k]) return; const n = m.all ? p.inv[m.k] : 1; this.pay(p, { [m.k]: n }); this.give(o, m.k, n); this.tell(o, `${p.name} đưa bạn ${n} ${D.ITEMS[m.k]}`); return; }
     }
@@ -122,7 +122,7 @@ export class Game {
     if (!Number.isFinite(a) || p.cd > .06 || p.rel > 0) return; const late = Math.max(-.06, p.cd); /* bù trễ nhịp server để súng nhanh không hụt phát */ const W = D.WEAPONS[p.sel]; p.a = a;
     if (W.melee) {
       p.cd = W.cd + late; let hit = 0;
-      for (const m of [...this.mobs.values()]) { if (m.ug) continue; const M = D.MOBS[m.k], d = dist(p, m); if (d < W.range + M.r && (d < .8 || angDiff(Math.atan2(m.x - p.x, m.z - p.z), a) < W.arc)) { this.hurtMob(m, W.dmg, p, a, W.kb); hit = 1; } }
+      for (const m of [...this.mobs.values()]) { if (m.ug) continue; const M = D.MOBS[m.k], d = dist(p, m); if (d < W.range + M.r && (d < .8 || angDiff(Math.atan2(m.x - p.x, m.z - p.z), a) < W.arc) && this.sees(p, m)) { this.hurtMob(m, W.dmg, p, a, W.kb); hit = 1; } }
       if (!hit) { // chặt cây, đập đá
         let best = null, bd = 1e9;
         for (let dz = -1; dz < 2; dz++) for (let dx = -1; dx < 2; dx++) for (const c of this.w.near(p.x + dx * 3, p.z + dz * 3) || []) {
@@ -178,6 +178,7 @@ export class Game {
     if (B.r || B.box) b.col = this.w.addCol({ x: b.x, z: b.z, h: b.k === 'wall' ? 1 : .9, b: b.id, ...(B.box ? { hw: B.box[0], hd: B.box[1], c: Math.cos(m.r), s: Math.sin(m.r) } : { r: B.r }) });
     this.builds.set(b.id, b); this.emit({ e: 'build', ...this.packB(b), o: p.id });
   }
+  sees(a, b) { return this.w.clear(a.x, a.z, b.x, b.z); }
   at(part, x, z) { for (const b of this.builds.values()) if (D.BUILDS[b.k].part === part && Math.abs(b.x - x) < .1 && Math.abs(b.z - z) < .1) return b; return null; }
   buildPart(p, r, B, s) {
     const no = t => this.tell(p, t), C = D.GRID, h = C / 2; if (Math.hypot(s.x - p.x, s.z - p.z) > 7.5 || this.builds.size > 400) return no('Không đặt được ở đây'); if (this.at(B.part, s.x, s.z)) return no('Chỗ này đã có rồi'); if (!this.has(p, r.c)) return no('Chưa đủ nguyên liệu');
@@ -192,7 +193,7 @@ export class Game {
       if (B.part === 'w') for (const q of this.players.values()) if (q.st === 'ok') { const u = Math.abs(s.r ? q.x - s.x : q.z - s.z), v = Math.abs(s.r ? q.z - s.z : q.x - s.x); if (u < .3 && v < h) return no('Có người đang đứng ở đó'); }
     }
     this.pay(p, r.c); for (const o of clear) if (o.t !== 'note') { this.w.removeProp(o.id); this.gone.push(o.id); this.emit({ e: 'clear', i: o.id }); }
-    const b = { id: this.nextId++, k: r.b, x: s.x, z: s.z, r: s.r, y, hp: B.hp, cd: 0, s: 1 }; if (B.box) b.col = this.w.addCol({ x: b.x, z: b.z, y, h: B.h, b: b.id, hw: B.box[0], hd: B.box[1], c: Math.cos(b.r), s: Math.sin(b.r) });
+    const b = { id: this.nextId++, k: r.b, x: s.x, z: s.z, r: s.r, y, hp: B.hp, cd: 0, s: 1 }; if (B.box) b.col = this.w.addCol({ x: b.x, z: b.z, y, h: B.h, wl: B.h >= 2, b: b.id, hw: B.box[0], hd: B.box[1], c: Math.cos(b.r), s: Math.sin(b.r) });
     if (B.part === 'f') this.w.decks.push(b.deck = { x: b.x, z: b.z, hw: h, hd: h, c: 1, s: 0, y, own: b.id }); this.builds.set(b.id, b); this.emit({ e: 'build', ...this.packB(b), o: p.id });
   }
   edges(x, z) { const h = D.GRID / 2; return [[h, 0], [-h, 0], [0, h], [0, -h]].map(([a, b]) => this.at('w', x + a, z + b)); }
@@ -203,7 +204,7 @@ export class Game {
   packB(b) { return { i: b.id, k: b.k, x: r2(b.x), z: r2(b.z), r: r2(b.r), ...(b.y !== undefined ? { y: r2(b.y), s: b.s } : {}) }; }
   act(p, m) {
     if (m.k === 'prop') {
-      const q = this.w.props[m.i]; if (!q || q.gone || Math.hypot(q.x - p.x, q.z - p.z) > 5.6) return; const pd = PDS[q.t];
+      const q = this.w.props[m.i]; if (!q || q.gone || Math.hypot(q.x - p.x, q.z - p.z) > 5.6 || !this.sees(p, q)) return; const pd = PDS[q.t];
       if (pd.g && !this.picked.has(q.id)) { this.picked.add(q.id); for (const [k, n] of Object.entries(pd.g)) this.give(p, k, n); this.emit({ e: 'pick', i: q.id, id: p.id }); }
       else if (pd.loot && !this.looted.has(q.id)) {
         this.looted.add(q.id); if (q.t === 'safe') { if (!p.weps.pistol) this.arm(p, 'pistol'); this.give(p, 'medkit', 1); this.give(p, 'ammo', ri(24, 40)); this.find(p, 'shell', ri(6, 12)); this.give(p, 'scrap', ri(8, 14)); this.emit({ e: 'loot', i: q.id, id: p.id }); this.noise(p, 26); return; } let n = 0; const T = [...D.LOOT.base, ...D.LOOT[BIOMES[q.b]]];
@@ -218,13 +219,13 @@ export class Game {
     } else if (m.k === 'raze') { // tháo đồ đã dựng, lấy lại một nửa
       const b = this.builds.get(m.i); if (!b || dist(p, b) > 4.5) return; for (const [k, n] of Object.entries(D.RECIPES.find(r => r.b === b.k).c)) if (n > 1) this.give(p, k, Math.floor(n / 2)); this.killBuild(b);
     } else if (m.k === 'hide') {
-      const q = this.w.props[m.i]; if (!q || q.gone || !PDS[q.t].hide || p.hs || Math.hypot(q.x - p.x, q.z - p.z) > 3.4) return;
+      const q = this.w.props[m.i]; if (!q || q.gone || !PDS[q.t].hide || p.hs || Math.hypot(q.x - p.x, q.z - p.z) > 3.4 || !this.sees(p, q)) return;
       if (this.phase !== 'explore') return this.tell(p, 'Tháp đang gọi chúng tới, trốn lúc này vô ích', 'bad');
       for (const z of this.mobs.values()) if (z.tgt === p.id && dist(z, p) < 9) return this.tell(p, 'Zombie đang bám theo, cắt đuôi trước đã', 'bad');
       if (q.t === 'locker' && [...this.players.values()].some(o => o.hs === q.id + 1)) return this.tell(p, 'Trong tủ có người rồi');
       p.hs = q.id + 1; p.hid = 2; p.mv = 0; p.fl = 0; for (const z of this.mobs.values()) if (z.tgt === p.id) z.tgt = 0; this.emit({ e: 'hide', id: p.id, i: q.id, v: 1 });
     } else if (m.k === 'rest') { // ngồi khúc gỗ hoặc nằm giường
-      const bb = m.b && this.builds.get(m.i), q = bb ? bb.k === 'cot' && { t: 'bed', x: bb.x, z: bb.z } : this.w.props[m.i]; if (!q || q.gone || q.t !== 'log' && q.t !== 'bed' || Math.hypot(q.x - p.x, q.z - p.z) > 3.4) return; for (const z of this.mobs.values()) if (z.tgt === p.id && dist(z, p) < 14) return this.tell(p, 'Có zombie gần đây, chưa nghỉ được', 'bad');
+      const bb = m.b && this.builds.get(m.i), q = bb ? bb.k === 'cot' && { t: 'bed', x: bb.x, z: bb.z } : this.w.props[m.i]; if (!q || q.gone || q.t !== 'log' && q.t !== 'bed' || Math.hypot(q.x - p.x, q.z - p.z) > 3.4 || !this.sees(p, q)) return; for (const z of this.mobs.values()) if (z.tgt === p.id && dist(z, p) < 14) return this.tell(p, 'Có zombie gần đây, chưa nghỉ được', 'bad');
       p.hp = Math.min(100, p.hp + (q.t === 'bed' ? 7 : 4)); if (q.t !== 'bed') return; p.slp = this.t + 2.4; const P = [...this.players.values()].filter(o => o.st === 'ok'), n = P.filter(o => o.slp > this.t).length; if (this.phase !== 'explore' || !D.isNight(this.time)) return;
       if (n < P.length) { if ((this.slpT || 0) < this.t) { this.slpT = this.t + 5; this.emit({ e: 'msg', m: `${n}/${P.length} người đang ngủ. Cả đội cùng ngủ thì trời sẽ sáng`, k: 'good' }); } return; }
       this.time = .2299; for (const o of P) { o.slp = 0; o.hp = 100; o.food = Math.max(5, o.food - 14); o.thirst = Math.max(5, o.thirst - 16); } for (const z of [...this.mobs.values()]) if (z.k !== 4 && !z.tgt) this.mobs.delete(z.id); this.emit({ e: 'sleep' });
@@ -232,12 +233,12 @@ export class Game {
       const q = this.w.props[m.i]; if (!q || q.gone || !['car', 'van', 'bus'].includes(q.t) || Math.hypot(q.x - p.x, q.z - p.z) > 6.5) return; if ((q.hornT || 0) > this.t) return this.tell(p, 'Bình điện yếu, chờ một lát'); q.hornT = this.t + 25; this.emit({ e: 'horn', i: q.id }); const lf = { x: q.x, z: q.z, h: 1 }; this.flow(lf);
       for (const z of this.mobs.values()) { const M = D.MOBS[z.k]; if (z.k === 4 || Math.hypot(z.x - q.x, z.z - q.z) > 48) continue; if (M.animal) { z.flee = this.t + 6; continue; } const t = this.players.get(z.tgt); if (t && dist(t, z) < 5) continue; z.tgt = 0; z.lure = this.t + 13; z.lf = lf; z.lx = q.x + rnd(-2.5, 2.5); z.lz = q.z + rnd(-2.5, 2.5); }
     } else if (m.k === 'radio') {
-      const q = this.w.props[m.i]; if (!q || q.t !== 'radio' || Math.hypot(q.x - p.x, q.z - p.z) > 3.4 || (q.rT || 0) > this.t) return; q.rT = this.t + 4; this.emit({ e: 'radio', i: q.id, n: Math.floor(Math.random() * 1e4) });
+      const q = this.w.props[m.i]; if (!q || q.t !== 'radio' || Math.hypot(q.x - p.x, q.z - p.z) > 3.4 || (q.rT || 0) > this.t || !this.sees(p, q)) return; q.rT = this.t + 4; this.emit({ e: 'radio', i: q.id, n: Math.floor(Math.random() * 1e4) });
     } else if (m.k === 'pump') {
       const q = this.w.props[m.i]; if (!q || q.t !== 'pump' || Math.hypot(q.x - p.x, q.z - p.z) > 6) return; if ((q.pT || 0) > this.t) return this.tell(p, `Máy bơm cạn, chờ ${Math.ceil(q.pT - this.t)} giây`); q.pT = this.t + 75; this.give(p, 'molotov', 1); this.noise(p, 16);
     } else if (m.k === 'unhide') { this.unhide(p);
     } else if (m.k === 'note') {
-      const q = this.w.props[m.i]; if (!q || !PDS[q.t].note || this.notes.has(q.id) || Math.hypot(q.x - p.x, q.z - p.z) > 3.2) return; this.notes.add(q.id); this.emit({ e: 'note', i: q.id, id: p.id, n: p.name });
+      const q = this.w.props[m.i]; if (!q || !PDS[q.t].note || this.notes.has(q.id) || Math.hypot(q.x - p.x, q.z - p.z) > 3.2 || !this.sees(p, q)) return; this.notes.add(q.id); this.emit({ e: 'note', i: q.id, id: p.id, n: p.name });
     } else if (m.k === 'drink') {
       const a = p.a, x = p.x + Math.sin(a) * .8, z = p.z + Math.cos(a) * .8; if (Math.min(this.w.terrain(p.x, p.z), this.w.terrain(x, z)) > .12 && !this.nearWell(p)) return; const b = BIOMES[this.w.biomeAt(p.x, p.z)];
       if (b === 'coast' && this.w.samp(this.w.RDist, p.x, p.z) > 4) return this.tell(p, 'Nước biển mặn chát, không uống được'); if (p.drinkT > this.t) return; p.drinkT = this.t + .6;
@@ -245,7 +246,7 @@ export class Game {
     } else if (m.k === 'cook') {
       if (!this.nearFire(p, 3.2)) return; const n = p.inv.meat || 0; if (!n) return this.tell(p, 'Không có thịt để nướng'); this.pay(p, { meat: n }); this.give(p, 'cooked', n);
     } else if (m.k === 'part') {
-      const at = PART_POS[m.b]; if (!at || !this.partsLeft.has(m.b) || Math.hypot(at[0] - p.x, at[1] - p.z) > 3.2) return;
+      const at = PART_POS[m.b]; if (!at || !this.partsLeft.has(m.b) || Math.hypot(at[0] - p.x, at[1] - p.z) > 3.2 || !this.w.clear(p.x, p.z, at[0], at[1])) return;
       if ([...this.mobs.values()].some(z => z.k === 4 && z.skin === BIOMES.indexOf(m.b) && !z.siege)) return this.tell(p, 'Hạ thủ lĩnh canh giữ trước đã', 'bad');
       this.partsLeft.delete(m.b); this.parts.push(m.b); this.emit({ e: 'part', b: m.b, n: p.name, c: this.parts.length });
       if (!this.partsLeft.size) this.emit({ e: 'big', a: 'Đủ 5 linh kiện', b: 'Mang tới tháp phát sóng trên Đỉnh Tuyết Câm' });
@@ -336,16 +337,16 @@ export class Game {
         if (!m.ug) { m.ug = 1; this.emit({ e: 'dig', i: m.id }); } const [sx, sz] = this.steer(m, p), d = dist(p, m); m.st = 5; m.a = Math.atan2(sx, sz); if (d < 1.9 && !(p.h > 1)) { m.ug = 0; m.up = this.t + 4.5; m.wind = .5; m.cd = 1.6; m.a = Math.atan2(p.x - m.x, p.z - m.z); this.emit({ e: 'emerge', i: m.id }); } else if (d > 1.2) { vx = sx * M.sp; vz = sz * M.sp; }
       }
       else if (p) {
-        const d = dist(p, m), [sx, sz] = this.steer(m, p), face = Math.atan2(p.x - m.x, p.z - m.z); if (M.shield) { const e = ((face - m.a) % TAU + TAU + Math.PI) % TAU - Math.PI; m.a += clamp(e, -1.9 * dt, 1.9 * dt); } else m.a = face; const see = () => this.w.ray(m.x, m.z, face, d) >= d - .5;
+        const d = dist(p, m), [sx, sz] = this.steer(m, p), face = Math.atan2(p.x - m.x, p.z - m.z); if (M.shield) { const e = ((face - m.a) % TAU + TAU + Math.PI) % TAU - Math.PI; m.a += clamp(e, -1.9 * dt, 1.9 * dt); } else m.a = face; const open = d > 8 || this.sees(m, p), see = () => this.w.ray(m.x, m.z, face, d) >= d - .5;
         if (m.bk > this.t) { vx = -sx * M.sp * .8; vz = -sz * M.sp * .8; m.a = Math.atan2(vx, vz); m.st = 2; }
         else if (M.boom && d < M.reach && !(p.h > 1)) { m.wind = .8; m.pop = 1; this.emit({ e: 'fuse', i: m.id }); }
         else if (M.scream && d < M.scream && d > 2 && m.cd <= 0 && see()) { m.wind = 1.1; m.sc = 1; m.cd = 14; this.emit({ e: 'inhale', i: m.id }); }
-        else if (M.scream && d > 2 && d < 7) m.st = 0;
+        else if (M.scream && open && d > 2 && d < 7) m.st = 0;
         else if (M.leap && d < M.leap && d > 3.2 && m.cd <= 0 && see()) { m.wind = .5; m.lw = 1; m.cd = 3; this.emit({ e: 'crouch', i: m.id }); }
         else if (M.grab && d < M.grab && d > 3 && m.cd <= 0 && see()) { m.wind = .6; m.gb = 1; m.cd = 5; this.emit({ e: 'gape', i: m.id }); }
-        else if (M.spit && d < M.reach && d > 3 && m.cd <= 0) { m.wind = .5; m.cd = 3; }
-        else if (d < (M.spit ? 1.3 : M.reach) + (p.h > .5 ? .9 : 0) && m.cd <= 0) { m.wind = M.heavy ? .55 : .32; m.cd = M.heavy ? 1.7 : 1.15; m.hitB = 0; }
-        else if (!(M.spit && d < 6) && d > M.reach * (M.shield ? .95 : .7)) { const s = (M.dig ? 2.2 : M.sp) * (night && !M.heavy ? this.day === 1 ? 1.08 : 1.18 : 1) * (M.burn && this.weather === 'rain' ? .6 : 1) * (this.w.terrain(m.x, m.z) < -.2 ? .7 : 1); vx = sx * s; vz = sz * s; m.st = 2; } else m.st = 0;
+        else if (M.spit && d < M.reach && d > 3 && m.cd <= 0 && open) { m.wind = .5; m.cd = 3; }
+        else if (d < (M.spit ? 1.3 : M.reach) + (p.h > .5 ? .9 : 0) && m.cd <= 0 && open) { m.wind = M.heavy ? .55 : .32; m.cd = M.heavy ? 1.7 : 1.15; m.hitB = 0; }
+        else if (!open || !(M.spit && d < 6) && d > M.reach * (M.shield ? .95 : .7)) { const s = (M.dig ? 2.2 : M.sp) * (night && !M.heavy ? this.day === 1 ? 1.08 : 1.18 : 1) * (M.burn && this.weather === 'rain' ? .6 : 1) * (this.w.terrain(m.x, m.z) < -.2 ? .7 : 1); vx = sx * s; vz = sz * s; m.st = 2; } else m.st = 0;
         if (M.burn && m.st === 2 && this.weather !== 'rain' && (m.trT || 0) < this.t) { m.trT = this.t + .7; this.flame(m, 1.05, 1.8); }
         if (m.k === 4 && d > 5 && d < 11 && m.cd <= 0) { m.cd = 3; m.kx += Math.sin(m.a) * 9; m.kz += Math.cos(m.a) * 9; this.emit({ e: 'roar', i: m.id }); }
       } else {
@@ -379,7 +380,7 @@ export class Game {
     if (M.pack) m.bk = this.t + rnd(.5, .9);
     if (M.spit && p && dist(p, m) > 2) { this.shots.push({ k: 'spit', x: p.x, z: p.z, t: .75 }); this.emit({ e: 'throw', i: m.id, x: r2(p.x), z: r2(p.z), k: 'spit', d: .75 }); return; }
     if (M.heavy) this.emit({ e: 'slam', x: r2(m.x + Math.sin(m.a)), z: r2(m.z + Math.cos(m.a)) });
-    for (const q of this.players.values()) if (q.st === 'ok' && dist(q, m) < M.reach + .45 + (q.h > .5 ? .8 : 0) && angDiff(Math.atan2(q.x - m.x, q.z - m.z), m.a) < (M.heavy ? 1.3 : 1)) { this.hurtPlayer(q, M.dmg * (1 + (this.day - 1) * .05), r2(m.a)); if (m.skin === 2 && q.st === 'ok') q.temp -= 7; if (!M.heavy) break; }
+    for (const q of this.players.values()) if (q.st === 'ok' && dist(q, m) < M.reach + .45 + (q.h > .5 ? .8 : 0) && angDiff(Math.atan2(q.x - m.x, q.z - m.z), m.a) < (M.heavy ? 1.3 : 1) && this.sees(m, q)) { this.hurtPlayer(q, M.dmg * (1 + (this.day - 1) * .05), r2(m.a)); if (m.skin === 2 && q.st === 'ok') q.temp -= 7; if (!M.heavy) break; }
   }
   scream(m, p) { // gọi mọi con trong 45 m, và kéo thêm hai con chạy nhanh
     this.emit({ e: 'scream', i: m.id }); if (!p) return; let n = 0; for (const z of this.mobs.values()) { if (D.MOBS[z.k].animal) { if (dist(z, m) < 30) z.flee = this.t + 5; continue; } n++; if (z.k !== 4 && z !== m && dist(z, m) < 45 && !z.tgt) { z.tgt = p.id; z.aggro = this.t + 14; } }

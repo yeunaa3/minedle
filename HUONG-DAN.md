@@ -31,6 +31,8 @@ Tìm 5 linh kiện ở rừng, phố, sa mạc, biển và đầm lầy, mỗi n
 
 ## Lúc mới vào
 
+Lần đầu chơi, cô Hạ hướng dẫn từng thao tác ở góc trái, có mũi tên chỉ tới vật cần lấy. Bấm N để bỏ qua một bước. Tắt hoặc bật lại từ đầu trong menu Esc.
+
 1. Mỗi người tỉnh dậy một nơi, tay không, chỉ có 1 nước và 2 quả rừng. Ngày đầu rất ít zombie.
 2. Nhặt cành khô, đá, cỏ sợi dưới đất (phím E). Mở Tab, chế **rìu đá**.
 3. Đi về trại ở giữa bản đồ (chấm hồng). Gặp được nhau thì mỗi người nhận 1 băng gạc và thấy nhau trên bản đồ.
@@ -74,7 +76,7 @@ Bấm E để đóng mở cửa. Đứng cạnh món đã dựng, bấm B hai l�
 | T | Ném bom xăng |
 | F | Đèn pin |
 | Q, C, cuộn chuột | Xoay góc nhìn, phóng to thu nhỏ |
-| J, Z | Nhật ký, bỏ qua lời thoại |
+| J, Z, N | Nhật ký, bỏ qua lời thoại, bỏ qua bước hướng dẫn |
 | M, chuột giữa, Enter | Bản đồ, chỉ điểm, nhắn tin |
 | Esc | Menu: âm lượng, đồ hoạ |
 
@@ -101,7 +103,7 @@ Máy yếu: Esc, chọn đồ hoạ **Nhẹ**.
 
 ## Chỗ trốn và đồ vật
 
-- **Cửa nhà:** đóng lại thì zombie phải phá mới vào được. Cửa vỡ sửa bằng 2 gỗ.
+- **Cửa nhà:** đóng lại thì zombie phải phá mới vào được. Cửa vỡ sửa bằng 2 gỗ. Tường và cửa đóng chặn cả việc lục đồ, trốn và đánh nhau.
 - **Tủ và hầm:** trốn bên trong, zombie mất dấu nếu chưa bám sát bạn.
 - **Giường:** ban đêm, cả đội cùng nằm thì ngủ tới sáng.
 - **Xe đã lục hết đồ:** bấm còi để dụ zombie ra chỗ khác.

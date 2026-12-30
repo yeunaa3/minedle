@@ -195,7 +195,7 @@ export function makeWorld(seed) {
     return p;
   }
   const local = (p, lx, lz) => { const c = Math.cos(p.rot), s = Math.sin(p.rot); return [p.x + lx * c + lz * s, p.z - lx * s + lz * c]; };
-  const addBox = (p, lx, lz, hw, hd, h) => { const [x, z] = local(p, lx, lz); p.col.push(addCol({ x, z, hw, hd, c: Math.cos(p.rot), s: Math.sin(p.rot), h, id: p.id })); };
+  const addBox = (p, lx, lz, hw, hd, h) => { const [x, z] = local(p, lx, lz); p.col.push(addCol({ x, z, hw, hd, c: Math.cos(p.rot), s: Math.sin(p.rot), h, id: p.id, wl: h >= 2 })); };
   const addDeck = (p, lx, lz, hw, hd, y) => { const [x, z] = local(p, lx, lz); decks.push({ x, z, hw, hd, c: Math.cos(p.rot), s: Math.sin(p.rot), y }); };
 
   for (const b of bld) {
@@ -205,7 +205,7 @@ export function makeWorld(seed) {
     const T = .18, gap = b.w > 12 ? 1.6 : 1.05;
     addBox(p, 0, -d + T, w, T, 3); addBox(p, -w + T, 0, T, d, 3); addBox(p, w - T, 0, T, d, 3);
     const seg = (w - gap) / 2; addBox(p, -gap - seg, d - T, seg, T, 3); addBox(p, gap + seg, d - T, seg, T, 3);
-    { const [x, z] = local(p, 0, d - T), D0 = { i: doors.length, x, z, rot, gap, y: b.y + .16, style: b.style, hx: b.x, hz: b.z, hw: w, hd: d, s: b.style === 'hospital' || p.v < .25 ? 0 : 1 }; D0.col = addCol({ x, z, hw: gap, hd: .15, c: Math.cos(rot), s: Math.sin(rot), h: 3 }); D0.col.on = false; doors.push(D0); }
+    { const [x, z] = local(p, 0, d - T), D0 = { i: doors.length, x, z, rot, gap, y: b.y + .16, style: b.style, hx: b.x, hz: b.z, hw: w, hd: d, s: b.style === 'hospital' || p.v < .25 ? 0 : 1 }; D0.col = addCol({ x, z, hw: gap, hd: .15, c: Math.cos(rot), s: Math.sin(rot), h: 3, wl: true }); D0.col.on = false; doors.push(D0); }
     const inside = (t, lx, lz, r = 0) => { const [x, z] = local(p, lx, lz); add(t, x, z, { rot: rot + r, y: b.y + .18 }); };
     inside('locker', -w + .8, -d + .75); inside('crate', w - 1, -d + .9); if (['shop', 'market', 'hospital', 'station', 'gas'].includes(b.style)) inside('fridge', 0, -d + .75);
     const flat = ['shop', 'market', 'hospital', 'gas', 'station'].includes(b.style); if (flat) { inside('safe', w - .85, b.style === 'hospital' ? 3.4 : .8, -1.57); } else { const [x, z] = local(p, -b.w * .2, -b.d * .28); add('bed', x, z, { rot, y: b.y + .18 }); if (p.v < .55) { const [a, c] = local(p, b.w * .2 - .28, .2); add('radio', a, c, { rot, y: b.y + .86, v: .2 }); } }
@@ -225,7 +225,7 @@ export function makeWorld(seed) {
   add('tower', ...POI.tower, { rot: 0 }); add('snowman', 8, -219); add('tent0', 14, -218, { v: .5 }); add('crate', 16.5, -220);
   const hp = add('deck', ...POI.heli, { rot: 0, k: 'heli', y: terrain(...POI.heli) }); addDeck(hp, 0, 0, 6, 6, hp.y + .25);
   const pl = add('plane', ...POI.desert, { rot: .7 }); addBox(pl, 0, -6, 1.9, 4.2, 3); addBox(pl, 0, 5.5, 1.9, 3, 3); addBox(pl, 5.5, -3.4, 3.6, 1.1, .7); addBox(pl, -5, -3.4, 3.2, 1.1, .7);
-  add('crate', 172, 104); add('crate', 181, 93); add('locker', 179.5, 101.5);
+  add('crate', 172, 104); add('crate', 181, 93); add('locker', 183.5, 100);
   add('lighthouse', 44, 236, { rot: 0 }); add('crate', 48, 232); add('crate', 40, 233);
   const sh = add('ship', -62, 208, { rot: 1.1, y: -.6 }); sh.y = -.5; add('crate', -54, 201); add('crate', -67, 199);
   const pier = add('deck', 16, 222, { rot: 0, k: 'pier', w: 3, d: 26, y: 1.25 }); addDeck(pier, 0, 0, 1.5, 13, 1.25); add('crate', 16, 233.5, { y: 1.25 });
@@ -341,6 +341,10 @@ export function makeWorld(seed) {
     }
     return len;
   }
+  // tường và cửa đóng có nằm giữa hai điểm không (đồ đạc, cây, rào thấp thì không tính)
+  function clear(x, z, X, Z) {
+    const L = Math.hypot(X - x, Z - z), n = Math.ceil(L / .12); for (let i = 1; i < n; i++) { const px = x + (X - x) * i / n, pz = z + (Z - z) * i / n, l = near(px, pz); if (l) for (const c of l) { if (!c.on || !c.wl) continue; const ex = px - c.x, ez = pz - c.z; if (Math.abs(ex * c.c - ez * c.s) < c.hw && Math.abs(ex * c.s + ez * c.c) < c.hd) return false; } } return true;
+  }
   function removeProp(id) { const p = props[id]; if (!p || p.gone) return; p.gone = true; for (const c of p.col) c.on = false; }
-  return { seed, nz, H, W, PDist, ADist, RDist, props, decks, doors, setDoor, indoors, bridges, cells, terrain, ground, biomeAt, trim() { W.length = 0; } /* server không cần trọng số vùng, bỏ cho nhẹ */, samp, idx, inStreet, push, move, walk, floor, ray, canStep, addCol, removeProp, free, near };
+  return { seed, nz, H, W, PDist, ADist, RDist, props, decks, doors, setDoor, indoors, bridges, cells, terrain, ground, biomeAt, trim() { W.length = 0; } /* server không cần trọng số vùng, bỏ cho nhẹ */, samp, idx, inStreet, push, move, walk, floor, ray, clear, canStep, addCol, removeProp, free, near };
 }
