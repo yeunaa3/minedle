@@ -12,7 +12,7 @@ Giữ cửa sổ đen mở suốt lúc chơi. Đóng nó là tắt server.
 
 ## Rủ bạn bè
 
-- **Cùng mạng Wi-Fi:** bạn bè mở địa chỉ "Bạn bè cùng mạng" hiện trong cửa sổ đen, nhập mã phòng 4 chữ (góc phải màn hình của bạn). Nếu Windows hỏi về tường lửa, chọn cho phép với mạng riêng.
+- **Cùng mạng Wi-Fi:** bạn bè mở địa chỉ "Bạn bè cùng mạng" hiện trong cửa sổ đen, nhập mã phòng 4 chữ (góc trái trên màn hình của bạn, bấm vào để sao chép). Nếu Windows hỏi về tường lửa, chọn cho phép với mạng riêng.
 - **Qua internet:** đưa game lên Render như bên dưới, rồi gửi link. Ai có link cũng tự lập phòng được, không cần máy bạn bật.
 
 ## Đưa lên Render (miễn phí)
