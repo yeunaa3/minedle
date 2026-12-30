@@ -73,7 +73,7 @@ export function cardMat() {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${CARDV}`)
       .replace('#include <beginnormal_vertex>', `vec3 objectNormal=iNor;`)
-      .replace('#include <begin_vertex>', `vec3 transformed=iPos+(iDat.w<1.?iNor*.45:vec3(0.,.05,0.)); vCol=iCol; vGr=textureLod(uGround,(modelMatrix*vec4(iPos,1.)).xz/400.+.5,0.).rgb;`)
+      .replace('#include <begin_vertex>', `vec3 transformed=iPos+(iDat.w<1.?iNor*.45:vec3(0.,.05,0.)); vCol=iCol; vGr=textureLod(uGround,(modelMatrix*vec4(iPos,1.)).xz/600.+.5,0.).rgb;`)
       .replace('#include <project_vertex>', CARDP);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nuniform sampler2D uAtlas; varying vec2 vAt; varying vec3 vCol,vGr;`)
       .replace('#include <map_fragment>', `vec4 sp=texture2D(uAtlas,vAt); if(sp.a<.5)discard; cutaway(vViewPosition); diffuseColor.rgb=mix(vGr,vCol,sp.g)*(sp.r*1.35);`)
@@ -101,7 +101,7 @@ export function waterMat() {
     float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
     void main(){
-      vec2 w=floor(vWP.xz*7.)/7.; vec4 H=texture2D(uHeight,(w+200.5)/401.); float d=max(0.,-H.r),sw=H.g,sea=H.b; if(H.r>.25)discard;
+      vec2 w=floor(vWP.xz*7.)/7.; vec4 H=texture2D(uHeight,(w+300.5)/601.); float d=max(0.,-H.r),sw=H.g,sea=H.b; if(H.r>.25)discard;
       float t=uTime,n=vn(w*.9+vec2(t*.25,t*.18)),n2=vn(w*2.3-vec2(t*.4,-t*.3));
       vec3 sh=mix(vec3(.16,.62,.60),vec3(.23,.27,.09),sw),dp=mix(vec3(.02,.17,.32),vec3(.05,.10,.05),sw);
       float k=floor(clamp(d*.75+(n-.5)*.18,0.,1.)*5.)/5.; vec3 c=mix(sh,dp,k); c*=.9+.16*step(.58,n2);

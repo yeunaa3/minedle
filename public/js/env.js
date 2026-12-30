@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import { U, Builder, solidMat, terrainMat, cardMat, cardDepthMat, waterMat, makeAtlas } from './gfx.js';
 import { buildProp } from './props.js';
-import { BIOMES, SIZE, HALF, N, LAKE, POI, lerp, clamp, smooth, rng } from '../../shared/world.js';
+import { BIOMES, SIZE, HALF, N, STREET_X, STREET_Z, LAKE, POI, lerp, clamp, smooth, rng } from '../../shared/world.js';
 import { daylight } from '../../shared/defs.js';
 
 const hex = h => [h >> 16 & 255, h >> 8 & 255, h & 255];
 const TONES = [ // đất từng vùng: 3 sắc + đá
   [0x7cb34c, 0x8fc455, 0xa9d463, 0x8c8a7c], [0x94803c, 0xb08a3e, 0xbf6a34, 0x7a6a5a], [0xdde9f6, 0xecf4fc, 0xc6d8ec, 0x8696b0], [0x7f9468, 0x93a676, 0x8c9488, 0x80857f],
   [0xdf9f5e, 0xeab270, 0xcd8a4c, 0xb8623c], [0xecd8a2, 0xf5e6ba, 0xddc48a, 0xa8977a], [0x55693a, 0x647a40, 0x465836, 0x56604c]].map(a => a.map(hex));
-export const TEX = 2048;
+export const TEX = 3072;
 
 export async function bakeGround(w, onP) {
   const S = TEX, d = new Uint8Array(S * S * 4), nz = w.nz, k = SIZE / S, B = new Uint8Array(N * N), SL = new Float32Array(N * N);
@@ -32,10 +32,10 @@ export async function bakeGround(w, onP) {
       if (x > 32.5 && x < 57 && z > 17 && z < 43) { c = hex(0xa5743f); m = Math.sin(z * 4.2) > .2 ? .88 : 1.04; } // ruộng lúa
       const st = w.inStreet(x, z);
       if (ad < 0 || st) {
-        const worn = nz.fbm(x * .13 + 5, z * .13); if (worn < .63) { c = hex(v > .5 ? 0x5d626b : 0x535861); if (nz.n(x * .35, z * 2.1) > .86) m = .8; if (r > .97) m = 1.15; if (st) { for (const s of [82, 112, 142]) if (Math.abs(x - s) < .16 && Math.sin(z * 1.6) > 0) c = hex(0xe8dca0); for (const s of [-94, -64, -34]) { if (Math.abs(z - s) < .16 && Math.sin(x * 1.6) > 0) c = hex(0xe8dca0); } } else if (ad > -3.75 && ad < -3.35 && worn < .55 && Math.sin((x - z) * 1.1) > 0) c = hex(0xe8dca0); }
+        const worn = nz.fbm(x * .13 + 5, z * .13); if (worn < .63) { c = hex(v > .5 ? 0x5d626b : 0x535861); if (nz.n(x * .35, z * 2.1) > .86) m = .8; if (r > .97) m = 1.15; if (st) { for (const s of STREET_X) if (Math.abs(x - s) < .16 && Math.sin(z * 1.6) > 0) c = hex(0xe8dca0); for (const s of STREET_Z) { if (Math.abs(z - s) < .16 && Math.sin(x * 1.6) > 0) c = hex(0xe8dca0); } } else if (ad > -3.75 && ad < -3.35 && worn < .55 && Math.sin((x - z) * 1.1) > 0) c = hex(0xe8dca0); }
       } else if (b === 3 && Math.abs(x) + Math.abs(z) > 0 && (w.inStreet(x + 2.4, z) || w.inStreet(x - 2.4, z) || w.inStreet(x, z + 2.4) || w.inStreet(x, z - 2.4)) && n1 < .7) { c = hex(0xb3b5aa); if (Math.abs(x % 1.5) < .14 || Math.abs(z % 1.5) < .14) m = .84; }
       const cr = Math.hypot(x, z) + (n2 - .5) * 2; if (cr < 5.5) { c = hex(v > .5 ? 0xb88f60 : 0xa67d50); m = 1; }
-      const sl = SL[clamp(Math.round(z + HALF), 0, SIZE) * N + clamp(Math.round(x + HALF), 0, SIZE)]; if (sl > .85 && Math.hypot(x, z) < 200) { c = T[3]; m = .92 + .16 * (v > .5); }
+      const sl = SL[clamp(Math.round(z + HALF), 0, SIZE) * N + clamp(Math.round(x + HALF), 0, SIZE)]; if (sl > .85 && Math.hypot(x, z) < HALF) { c = T[3]; m = .92 + .16 * (v > .5); }
       if (h < .3 && b !== 5 && b !== 6 && sl < .85) c = hex(h < 0 ? 0x8b8a63 : 0xb7a673);
       m *= .97 + r * .06; const o = (py * S + px) * 4; d[o] = Math.min(255, c[0] * m); d[o + 1] = Math.min(255, c[1] * m); d[o + 2] = Math.min(255, c[2] * m); d[o + 3] = 255;
     }
@@ -44,7 +44,7 @@ export async function bakeGround(w, onP) {
 }
 export function drawMap(w, tex, S = 256) { // bản đồ nhỏ
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S), D = tex.image.data;
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const X = x / S * SIZE - HALF, Z = y / S * SIZE - HALF, o = (y * S + x) * 4, s = (Math.floor(y / S * TEX) * TEX + Math.floor(x / S * TEX)) * 4, h = w.terrain(X, Z), sh = clamp(1 + (w.terrain(X - 1.5, Z - 1.5) - h) * -.16, .6, 1.3); let r = D[s] * sh, q = D[s + 1] * sh, b = D[s + 2] * sh; if (h < 0) { const k = w.biomeAt(X, Z) === 6 ? [74, 92, 58] : h < -1 ? [38, 104, 140] : [72, 168, 176]; [r, q, b] = k; } im.data[o] = r; im.data[o + 1] = q; im.data[o + 2] = b; im.data[o + 3] = Math.hypot(X, Z) > 197 ? 0 : 255; }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const X = x / S * SIZE - HALF, Z = y / S * SIZE - HALF, o = (y * S + x) * 4, s = (Math.floor(y / S * TEX) * TEX + Math.floor(x / S * TEX)) * 4, h = w.terrain(X, Z), sh = clamp(1 + (w.terrain(X - 1.5, Z - 1.5) - h) * -.16, .6, 1.3); let r = D[s] * sh, q = D[s + 1] * sh, b = D[s + 2] * sh; if (h < 0) { const k = w.biomeAt(X, Z) === 6 ? [74, 92, 58] : h < -1 ? [38, 104, 140] : [72, 168, 176]; [r, q, b] = k; } im.data[o] = r; im.data[o + 1] = q; im.data[o + 2] = b; im.data[o + 3] = Math.hypot(X, Z) > HALF - 4 ? 0 : 255; }
   g.putImageData(im, 0, 0); for (const p of w.props) if (p.bd) { g.fillStyle = '#3a2f33'; const a = (p.x + HALF) / SIZE * S, b = (p.z + HALF) / SIZE * S; const q = p.rot % Math.PI > .5, W = (q ? p.d : p.w) / SIZE * S, H = (q ? p.w : p.d) / SIZE * S; g.fillRect(Math.round(a - W / 2), Math.round(b - H / 2), Math.ceil(W), Math.ceil(H)); } return c;
 }
 
@@ -70,12 +70,12 @@ export class Env {
   async load(w, onP) {
     this.root.clear(); this.w = w; this.chunks = new Map(); this.queue = []; this.dyn = []; this.lights = []; this.flames = []; U.uGround.value?.dispose(); U.uHeight.value?.dispose();
     U.uGround.value = this.tex = await bakeGround(w, onP);
-    const hd = new Uint16Array(N * N * 4), f = THREE.DataUtils.toHalfFloat; for (let i = 0; i < N * N; i++) { const x = i % N - HALF, z = Math.floor(i / N) - HALF; hd[i * 4] = f(w.H[i]); hd[i * 4 + 1] = f(smooth(.35, .7, w.W[6][i]) * smooth(0, 4, w.RDist[i])); hd[i * 4 + 2] = f(w.W[5][i] > .3 && Math.hypot(x, z) > 118 ? 1 : 0); hd[i * 4 + 3] = f(1); }
+    const hd = new Uint16Array(N * N * 4), f = THREE.DataUtils.toHalfFloat; for (let i = 0; i < N * N; i++) { const x = i % N - HALF, z = Math.floor(i / N) - HALF; hd[i * 4] = f(w.H[i]); hd[i * 4 + 1] = f(smooth(.35, .7, w.W[6][i]) * smooth(0, 4, w.RDist[i])); hd[i * 4 + 2] = f(w.W[5][i] > .3 && Math.hypot(x, z) > 196 ? 1 : 0); hd[i * 4 + 3] = f(1); }
     const ht = new THREE.DataTexture(hd, N, N, THREE.RGBAFormat, THREE.HalfFloatType); ht.minFilter = ht.magFilter = THREE.LinearFilter; ht.needsUpdate = true; U.uHeight.value = ht;
     this.mTer?.dispose(); this.mTer = terrainMat(); this.byChunk = new Map(); for (const p of w.props) this.addTo(p);
     for (let z = 0; z < NC; z++) for (let x = 0; x < NC; x++) this.terrainChunk(x, z); await new Promise(r => setTimeout(r));
     if (!this.water) this.water = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE, 1, 1).rotateX(-Math.PI / 2), waterMat()); this.water.renderOrder = 5; this.root.add(this.water);
-    this.wet = new Uint8Array(1600); for (let i = 0; i < N * N; i++) if (w.H[i] < .1) this.wet[Math.min(39, Math.floor((i / N | 0) / 10)) * 40 + Math.min(39, Math.floor(i % N / 10))] = 1;
+    this.wet = new Uint8Array(3600); for (let i = 0; i < N * N; i++) if (w.H[i] < .1) this.wet[Math.min(59, Math.floor((i / N | 0) / 10)) * 60 + Math.min(59, Math.floor(i % N / 10))] = 1;
     this.makeDynamic();
   }
   ck(x, z) { return clamp(Math.floor((z + HALF) / CH), 0, NC - 1) * NC + clamp(Math.floor((x + HALF) / CH), 0, NC - 1); }
@@ -91,11 +91,13 @@ export class Env {
     const old = this.chunks.get(k); if (old?.props) for (const m of old.props) { this.root.remove(m); m.geometry.dispose(); }
     const b = new Builder(); for (const p of this.byChunk.get(k) || []) if (!p.gone) buildProp(b, p); const e = old || {}; e.props = this.mesh(b); if (!e.decor) e.decor = this.decor(k); this.chunks.set(k, e);
   }
+  redecor(x, z) { for (const [a, b] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) { const k = this.ck(x + a, z + b), e = this.chunks.get(k); if (e?.decor) { for (const m of e.decor) { this.root.remove(m); m.geometry.dispose(); } e.decor = null; if (!this.queue.includes(k)) this.queue.push(k); } } } // dựng lại cỏ để không đâm xuyên sàn nhà
   dirty(p) { const k = this.ck(p.x, p.z); if (this.chunks.has(k) && !this.queue.includes(k)) this.queue.unshift(k); }
   decor(k) {
     const w = this.w, R = rng(k * 991 + 5), b = new Builder(), cx = (k % NC) * CH - HALF, cz = Math.floor(k / NC) * CH - HALF, nz = w.nz, up = [0, 1, 0]; const put = (x, y, z, c, s, sp, wd) => b.card(x, y - .04, z, ...up, c, s, sp, wd, 1);
+    const own = w.decks.filter(d => d.own && Math.abs(d.x - cx - CH / 2) < CH && Math.abs(d.z - cz - CH / 2) < CH);
     const n = CH * CH * 2.9; for (let i = 0; i < n; i++) {
-      const x = cx + R() * CH, z = cz + R() * CH, r = Math.hypot(x, z); if (r > 192) continue; const h = w.terrain(x, z), bi = w.biomeAt(x, z), q = w.idx(x, z), r1 = R(), cl = nz.n(x * .17 + 3, z * .17 + 8), cl2 = nz.n(x * .11 + 70, z * .11);
+      const x = cx + R() * CH, z = cz + R() * CH, r = Math.hypot(x, z); if (r > 288) continue; if (own.some(d => Math.abs(x - d.x) < 1.65 && Math.abs(z - d.z) < 1.65)) continue; const h = w.terrain(x, z), bi = w.biomeAt(x, z), q = w.idx(x, z), r1 = R(), cl = nz.n(x * .17 + 3, z * .17 + 8), cl2 = nz.n(x * .11 + 70, z * .11);
       const reed = h < .22 && h > -.5 && (bi === 6 || w.RDist[q] < 4 && bi !== 2 && bi !== 5); if (reed) { if (r1 < (bi === 6 ? .3 : .5) && cl > .4) put(x, h, z, 0x7f9a4a, .95 + R() * .5, r1 < .16 ? 9 : 1, .07); continue; }
       if (h < .18) { if (bi === 5 && h < -.4 && r1 < .06) put(x, h, z, 0x3f8f6a, .7, 15, .1); continue; }
       if (x > 32.5 && x < 57 && z > 17 && z < 43) { if (w.free(x, z, .2) && Math.sin(z * 4.2) < .5) put(x, h, z, r1 < .5 ? 0xf0cc5c : 0xe0b044, 1.05 + R() * .25, 2, .12); continue; }
@@ -144,7 +146,7 @@ export class Env {
     const n = 520, p = new Float32Array(n * 6), e = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const x = Math.random(), y = Math.random(), z = Math.random(); p.set([x, y, z, x, y, z], i * 6); e[i * 2 + 1] = 1; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aE', new THREE.BufferAttribute(e, 1));
     this.ru = { uC: this.pu.uC, uTime: U.uTime, uL: this.pu.uL, uK: { value: 0 } }; const m = new THREE.ShaderMaterial({ uniforms: this.ru, transparent: true, depthWrite: false, vertexShader: `uniform vec3 uC; uniform float uTime; attribute float aE; void main(){vec3 B=vec3(48.,20.,48.);vec3 p=position*B+vec3(2.,-22.,1.)*uTime;p=mod(p-uC+B*.5,B)-B*.5+uC+vec3(0.,7.,0.);p+=vec3(-.09,1.,-.045)*aE*.8;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: 'uniform vec3 uL; uniform float uK; void main(){gl_FragColor=vec4(vec3(.72,.85,1.)*(uL+.25),uK*.55);}' }); this.rainM = new THREE.LineSegments(g, m); this.rainM.frustumCulled = false; this.rainM.renderOrder = 11; this.rainM.visible = false; this.scene.add(this.rainM);
   }
-  needReflection(c) { const r = 2, X = Math.floor((c.x + HALF) / 10), Z = Math.floor((c.z + HALF) / 10); for (let z = -r; z <= r; z++) for (let x = -r; x <= r; x++) if (this.wet[clamp(Z + z, 0, 39) * 40 + clamp(X + x, 0, 39)]) return true; return false; }
+  needReflection(c) { const r = 2, X = Math.floor((c.x + HALF) / 10), Z = Math.floor((c.z + HALF) / 10); for (let z = -r; z <= r; z++) for (let x = -r; x <= r; x++) if (this.wet[clamp(Z + z, 0, 59) * 60 + clamp(X + x, 0, 59)]) return true; return false; }
 
   // c: tâm nhìn, st: {tm, weather, siege}
   update(dt, t, c, st, post, snap) {

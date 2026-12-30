@@ -29,6 +29,35 @@ Gói miễn phí: 15 phút không ai dùng thì ngủ, lần mở sau chờ kho�
 
 Tìm 5 linh kiện ở rừng, phố, sa mạc, biển và đầm lầy, mỗi nơi có một thủ lĩnh canh giữ. Mang về tháp trên núi tuyết, bật điện, cầm cự 2 phút rồi lên trực thăng. Cả đội dùng chung 5 mạng.
 
+## Lúc mới vào
+
+1. Mỗi người tỉnh dậy một nơi, tay không, chỉ có 1 nước và 2 quả rừng. Ngày đầu rất ít zombie.
+2. Nhặt cành khô, đá, cỏ sợi dưới đất (phím E). Mở Tab, chế **rìu đá**.
+3. Đi về trại ở giữa bản đồ (chấm hồng). Gặp được nhau thì mỗi người nhận 1 băng gạc và thấy nhau trên bản đồ.
+4. Chặt cây lấy gỗ, dựng **lửa trại** và **bàn chế đồ**.
+
+Bản đồ lúc đầu tối đen, đi tới đâu mở tới đó, cả đội dùng chung. Càng nhiều ngày và càng nhiều linh kiện thì zombie càng đông, càng nhiều loại.
+
+## Chế đồ
+
+| Chỗ chế | Món |
+|---|---|
+| Tay không | Rìu đá, cuốc đá, dây bện, gậy, giáo, cung, tên, bom xăng, băng gạc, nón lá, áo lông, đồ dựng trại |
+| Cạnh lửa trại | Thỏi sắt (2 phế liệu, 1 gỗ) |
+| Cạnh bàn chế đồ | Rìu sắt, mã tấu, súng, đạn, túi cứu thương, giáp ngực, mặt nạ phòng độc, giường, nỏ tự động |
+
+- Rìu chặt cây, cuốc đập đá. Cuốc có khi đập ra sắt.
+- Cung và giáo êm, tiếng súng thì gọi zombie tới.
+
+## Xây nhà
+
+1. Mở Tab, chọn **Xây nhà**. Đặt **sàn** trước, mỗi ô 3 m.
+2. Đặt tường, cửa sổ, cửa gỗ hoặc tường đá: chúng tự khớp vào cạnh sàn gần nhất.
+3. Lợp **mái** cho mọi ô. Đủ sàn, tường, cửa, mái thì nhà kín: ấm, khô và zombie khó thấy bạn.
+4. Đặt giường, bàn, lửa bên trong. Cả đội cùng ngủ thì qua đêm.
+
+Bấm E để đóng mở cửa. Đứng cạnh món đã dựng, bấm B hai lần để tháo, nhận lại nửa nguyên liệu. Zombie phá được tường, tường đá bền gấp ba tường gỗ.
+
 ## Phím
 
 | Phím | Tác dụng |
@@ -39,7 +68,8 @@ Tìm 5 linh kiện ở rừng, phố, sa mạc, biển và đầm lầy, mỗi n
 | Chuột trái | Đánh, chặt cây, bắn |
 | E | Lục đồ, hái, uống, cứu đồng đội, mở và đóng cửa, trốn, đọc giấy |
 | Tab | Ba lô và chế tạo |
-| 1 đến 5, R | Đổi vũ khí, nạp đạn |
+| 1 đến 9, R | Đổi vũ khí đang có, nạp đạn (lúc đang đặt đồ, R để xoay) |
+| B hai lần | Tháo món đã dựng |
 | G, V, H | Ăn, uống, băng bó |
 | T | Ném bom xăng |
 | F | Đèn pin |
@@ -54,7 +84,7 @@ Máy yếu: Esc, chọn đồ hoạ **Nhẹ**.
 
 | Loại | Đặc điểm | Cách đánh |
 |---|---|---|
-| Thường, Chạy nhanh | Có ở mọi nơi | Rìu là đủ |
+| Thường, Chạy nhanh | Có ở mọi nơi | Rìu hoặc giáo là đủ |
 | To xác | Rất trâu, đánh nặng | Giữ khoảng cách |
 | Phun độc | Phun từ xa | Áp sát |
 | Bò lết | Thấp, khó thấy trong cỏ | Để ý dưới chân |
@@ -63,6 +93,10 @@ Máy yếu: Esc, chọn đồ hoạ **Nhẹ**.
 | Giáp | Khiên chắn đòn phía trước | Vòng ra sau, hoặc dùng bom và thùng xăng |
 | Vồ | Khom người rồi nhảy bổ từ xa | Lộn né, đánh lúc nó chưa đứng dậy |
 | Chó hoang | Đi đàn ba con, cắn rồi lùi | Dựa lưng vào tường |
+| Đào hang | Chui dưới đất, chỉ thấy ụ đất chạy tới | Lộn né lúc nó trồi lên |
+| Lưỡi dài | Há miệng rồi phóng lưỡi kéo bạn lại | Né ngang lúc nó há miệng, hoặc đánh nó để thoát |
+| Mẹ bầy | Chết thì đẻ ra ba con non | Để dành sức cho lũ con |
+| Cháy | Để lại vệt lửa trên đường đi | Đừng đứng sau nó, trời mưa thì nó yếu |
 | Thủ lĩnh | Canh giữ linh kiện | Đánh cả đội |
 
 ## Chỗ trốn và đồ vật
